@@ -11,7 +11,7 @@ mapSizeButton.addEventListener('click', () => {
       changeTab();
     }
   } else {
-    history.pushState({expandedFromMap: true}, '', '#map/' + marker + '/GTA-6-Guide/full');
+    history.pushState({expandedFromMap: true}, '', '#map/' + marker + '/full');
     changeTab();
   }
 });
@@ -47,7 +47,7 @@ function releaseMap() {
 
 function mapRoute(key) {
   const expanded=document.body.classList.contains('expanded-map');
-  return '#map'+(key||expanded?'/'+encodeURIComponent(key):'')+(expanded?'/GTA-6-Guide/full':'');
+  return '#map'+(key||expanded?'/'+encodeURIComponent(key):'')+(expanded?'/full':'');
 }
 
 function chooseMap(key) {
