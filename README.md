@@ -1,28 +1,34 @@
-# GTA VI Guide — GitHub Pages migration
+# GTA VI Guide
 
-This repository is being used to migrate the [existing public GTA VI Guide](https://vice-codes-ps5.greatbrownie1.chatgpt.site/) to GitHub Pages.
+The GitHub copy of the [public GTA VI Guide](https://vice-codes-ps5.greatbrownie1.chatgpt.site/) is in this repository.
 
-## Current migration status
+## Migration status — December 3, 2026
 
-This repository has an import script and deployment workflow. **A complete static snapshot is not confirmed until the workflow succeeds and the site is tested.** Do not retire or redirect the original site prematurely.
+- **Imported:** 109 complete Secrets records to `docs/data/secrets.json`.
+- **Imported:** 28 public site assets to `docs/`, including the Home, Guide, Cheats, Secrets, and Map code and visual assets.
+- **Repaired:** a static-export path rewrite that affected several cheat-category expressions, full-screen map navigation, and the PWA manifest. Removed an injected Cloudflare challenge script.
+- **Checked:** all eight primary JavaScript data/app files parse without syntax errors.
+- **Not yet deployed:** the first GitHub Actions run imported and committed the files, but deployment stopped at `actions/configure-pages` because GitHub Pages isn't enabled for this repository. Live browser testing is still required.
 
-## Deploy
+## One-time steps to publish
 
-1. Change this repository's visibility to **Public** under Settings → General → Danger Zone → Change repository visibility. A public repository is the simplest way to host a public GitHub Pages site.
-2. Open Settings → Pages → Build and deployment and choose **GitHub Actions** as the source.
-3. Open Actions → **GTA VI Guide — Import and deploy** → Run workflow. It attempts to fetch the existing guide's public assets and entire public secrets feed into `docs/`, commits those files, and deploys them to GitHub Pages.
-4. After a successful deployment, open https://davidmwhitmer-dev.github.io/GTA-6-Guide/ and verify all four Home buttons, individual secrets, reveal buttons, map locations, story, cheats, and the Done filter.
+1. The repository is currently **private**. If using GitHub Free, go to **Settings → General → Danger Zone → Change repository visibility → Public**. GitHub Pro and eligible plans can host Pages from private repositories, but the published website remains public.
+2. Go to **Settings → Pages → Build and deployment → Source → GitHub Actions**.
+3. Go to **Actions → GTA VI Guide - Import and deploy → Run workflow**, or rerun the latest failed workflow.
+4. After GitHub reports a successful deployment, test the following in Safari: https://davidmwhitmer-dev.github.io/GTA-6-Guide/
 
-The first migration cannot be considered complete until `docs/index.html` and `docs/data/secrets.json` have been committed and the site loads.
+The deployment workflow is at `.github/workflows/pages.yml`. It uses the already-imported `docs/` content on subsequent runs.
 
-## Progress and data compatibility
+## What is and isn't included
 
-- **Completed-secret checkmarks** are currently stored independently on each visitor's device. They are not automatically available on the new `github.io` domain. Keep the original site available while people transfer/recreate checkmarks.
-- **Secrets updates** cannot use the former site's private write API. GitHub Pages is static; new verified finds must be added to `docs/data/secrets.json` and committed to this repository. The old scheduled task is paused and will not update this repository automatically.
-- The export intentionally does not embed private publisher tokens or per-user account records.
-- The export fails without publishing if an asset or the complete public secrets list cannot be retrieved. Fix any import errors before sharing the new URL.
+The site keeps its four navigation buttons and current secrets catalog. Each visitor's **Done** selections remain stored in that person's browser on that particular site. Because the GitHub domain differs from the old ChatGPT domain, previously checked-off secrets **do not automatically transfer**.
 
-## Files
+GitHub Pages only serves static files. It doesn't provide the old site's private `/api/secrets` write endpoint or account-based checklist API. The GitHub copy instead reads `docs/data/secrets.json` and uses the guest/device checklist fallback. **The old daily discovery task is paused.** New verified finds must be committed to the JSON data file or managed by a new GitHub-targeted update workflow.
 
-- `scripts/export_site.py` downloads the public app and verifies the secrets list.
-- `.github/workflows/pages.yml` runs the export once (if `docs/index.html` is absent) and publishes `docs/` via GitHub Pages.
+**Don't remove the original site yet.** Keep it available until the Pages version is deployed and browser-tested, and until anyone who needs their previous checkmarks has transferred/recreated them.
+
+## Structure
+
+- `docs/` — static GitHub Pages app and full exported secrets catalog
+- `scripts/export_site.py` — source importer for one-time migration, failing if required assets or full catalog are unavailable
+- `.github/workflows/pages.yml` — GitHub Actions import/deployment workflow
