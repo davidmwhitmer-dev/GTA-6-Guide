@@ -24,7 +24,7 @@ const categories = {All:['grid','#ff77aa'],Player:['player','#85dec3'],Combat:['
 const directions = {U:['Up',0],R:['Right',90],D:['Down',180],L:['Left',270]};
 const esc = text => String(text??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const catalog = self.CATALOG;
-const storeKey='vice-codes-saved';
+const storeKey=guideStorageKey+'saved-cheats';
 let saved;
 try {const value=JSON.parse(localStorage.getItem(storeKey)||'[]');saved=new Set(Array.isArray(value)?value:[]);}catch{saved=new Set();}
 let category='All',tab='home',cheatSection='',active=null;
@@ -112,6 +112,13 @@ function changeTab(){
     if(cheatSection!=='how-to'){reset();render();}
   }
   window.scrollTo(0,0);
+}
+function importCheatBookmarks(ids){
+  const stored=JSON.parse(localStorage.getItem(storeKey)||'[]');
+  const combined=new Set(Array.isArray(stored)?stored:[]);
+  for(const id of ids)combined.add(id);
+  localStorage.setItem(storeKey,JSON.stringify([...combined]));
+  saved=combined;
 }
 function toggleSave(id){if(saved.has(id))saved.delete(id);else saved.add(id);try{localStorage.setItem(storeKey,JSON.stringify([...saved]));}catch{}render();}
 function renderDetails(item){

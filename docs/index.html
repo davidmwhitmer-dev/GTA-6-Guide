@@ -9,24 +9,6 @@
 <link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./fieldguide.css"><link rel="stylesheet" href="./vendor/leaflet/leaflet.css"><link rel="stylesheet" href="./map.css"><link rel="stylesheet" href="./home.css"><link rel="stylesheet" href="./secret-browser.css">
 <title>GTA VI Guide · PS5</title>
 <script defer src="./catalog.js"></script><script defer src="./story-data.js"></script><script defer src="./secrets.js"></script><script defer src="./fieldguide.js"></script><script defer src="./map-pins.js"></script><script defer src="./vendor/leaflet/leaflet.js"></script><script defer src="./map.js"></script><script defer src="./secret-browser.js"></script><script defer src="./app.js"></script>
-<script>
-(function(){
- const base="/GTA-6-Guide/", old=window.fetch.bind(window);
- window.fetch=function(input,init){
-  try{
-   const url=new URL(typeof input==='string'?input:input.url,location.href);
-   const method=((init&&init.method)||(typeof input!=='string'&&input.method)||'GET').toUpperCase();
-   const p=url.pathname;
-   if(url.origin===location.origin&&method==='GET'&&(p==='/api/secrets'||p===base+'api/secrets'))
-     return old(base+'data/secrets.json',{cache:'no-store'});
-   if(url.origin===location.origin&&(p==='/api/me/secrets'||p===base+'api/me/secrets'))
-     return Promise.resolve(new Response(JSON.stringify({error:'guest_mode'}),{
-       status:401,headers:{'Content-Type':'application/json'}}));
-  }catch(e){}
-  return old(input,init);
- };
-})();
-</script>
 </head>
 <body data-view="home">
 <header class="top"><div class="bar shell">
