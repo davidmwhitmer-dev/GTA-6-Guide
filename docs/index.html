@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101015"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GTA VI Guide">
+<meta name="description" content="A PS5 companion for GTA VI with cheat codes, story missions, secrets and a map of Leonida.">
+<link rel="manifest" href="./app.webmanifest"><link rel="apple-touch-icon" href="./art/icon-192.png"><link rel="icon" href="./art/icon-192.png">
+<link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./fieldguide.css"><link rel="stylesheet" href="./vendor/leaflet/leaflet.css"><link rel="stylesheet" href="./map.css"><link rel="stylesheet" href="./home.css"><link rel="stylesheet" href="./secret-browser.css">
+<title>GTA VI Guide · PS5</title>
+<script defer src="./catalog.js"></script><script defer src="./story-data.js"></script><script defer src="./secrets.js"></script><script defer src="./fieldguide.js"></script><script defer src="./map-pins.js"></script><script defer src="./vendor/leaflet/leaflet.js"></script><script defer src="./map.js"></script><script defer src="./secret-browser.js"></script><script defer src="./app.js"></script>
+<script>
+(function(){
+ const base="/GTA-6-Guide/", old=window.fetch.bind(window);
+ window.fetch=function(input,init){
+  try{
+   const url=new URL(typeof input==='string'?input:input.url,location.href);
+   const method=((init&&init.method)||(typeof input!=='string'&&input.method)||'GET').toUpperCase();
+   const p=url.pathname;
+   if(url.origin===location.origin&&method==='GET'&&(p==='/api/secrets'||p===base+'api/secrets'))
+     return old(base+'data/secrets.json',{cache:'no-store'});
+   if(url.origin===location.origin&&(p==='/api/me/secrets'||p===base+'api/me/secrets'))
+     return Promise.resolve(new Response(JSON.stringify({error:'guest_mode'}),{
+       status:401,headers:{'Content-Type':'application/json'}}));
+  }catch(e){}
+  return old(input,init);
+ };
+})();
+</script>
+</head>
+<body data-view="home">
+<header class="top"><div class="bar shell">
+<a class="brand" href="#home" aria-label="GTA VI guide home"><img src="./art/icon-192.png" alt=""><b>GTA VI</b></a>
+<nav aria-label="Main navigation"></nav><span class="platform"><i data-i="controller"></i> PS5</span>
+</div></header>
+<main class="shell">
+<section id="home" aria-labelledby="home-title">
+<h1 id="home-title">Field guide</h1>
+<nav class="home-menu" aria-label="Choose a section">
+<a class="home-tile guide-tile" href="#guide"><i data-i="book"></i><strong>Guide</strong><span>Story walkthrough by chapter and mission</span></a>
+<a class="home-tile cheats-tile" href="#cheats"><i data-i="controller"></i><strong>Cheats</strong><span>PS5 codes and unlock requirements</span></a>
+<a class="home-tile secrets-tile" href="#secrets"><i data-i="secret"></i><strong>Secrets</strong><span>Hidden loot, collectibles and rare cars</span></a>
+<a class="home-tile map-tile" href="#map"><i data-i="map"></i><strong>Map</strong><span>Explore Leonida and its locations</span></a>
+</nav></section>
+<section id="library" aria-labelledby="library-title" hidden>
+<div class="library-mast"><div><p class="game-name">Grand Theft Auto VI</p><h1 id="library-title">Cheat library</h1></div></div>
+<nav id="cheat-tabs" class="guide-tabs" aria-label="Cheat sections"><a href="#cheats">All cheats</a><a href="#cheats/saved">Saved cheats</a><a href="#cheats/how-to">How to enter codes</a></nav>
+<div id="cheat-list"><div class="library-tools"><label class="search"><i data-i="search"></i><input id="search" type="search" placeholder="Search cheats…" aria-label="Search cheats"></label>
+<select id="category-filter" aria-label="Filter by category"><option value="All">All categories</option></select></div>
+<div class="list-meta"><span id="count" role="status"></span><label class="toggle"><input type="checkbox" id="codes"><span aria-hidden="true"></span>With codes only</label></div>
+<ul id="cards" aria-label="Cheats"></ul></div>
+<div id="code-guide" hidden><h2>Using cheats on PS5</h2>
+<div class="guide-grid">
+<article><i data-i="key"></i><h3>Unlock a cheat</h3><p>Finish the main story, then open <strong>Progress › Cheats</strong> to see your unlocks. Each cheat lists the challenge guides report for it.</p></article>
+<article><i data-i="controller"></i><h3>Enter the sequence</h3><p>Press <strong>Up</strong> on the D-pad to open your in-game phone. Hold <strong>L1</strong>, press <strong>R1</strong>, then enter the D-pad directions from left to right.</p></article>
+<article><i data-i="save"></i><h3>Save your game first</h3><p>Using a cheat disables saving and trophies for the session. Reload your clean save to resume normal play.</p></article>
+<article><i data-i="book"></i><h3>Check a code’s source</h3><p>Tap a cheat for sources, unlock details and any conflicting reports. The catalog was checked on November 21, 2026. Sequences come from published guides.</p><a href="https://www.pcgamer.com/games/grand-theft-auto/gta-6-cheats-list/" target="_blank" rel="noopener">Read PC Gamer’s guide</a></article>
+</div></div>
+</section>
+<section id="guide" class="field-page" hidden aria-labelledby="guide-title">
+<div class="field-head"><h1 id="guide-title">Story walkthrough</h1><a id="routes-back" class="source-link" href="#secrets" hidden>Back to secrets</a></div>
+<div id="guide-view"></div>
+<nav id="guide-more" class="secondary-links" aria-label="More guides"><a href="#guide/story">Story chapters</a><a href="#guide/activities">Side activities</a><a href="#guide/playbook">Gameplay tips</a><a href="https://www.ign.com/wikis/gta-6" target="_blank" rel="noopener">IGN’s full wiki</a></nav>
+</section>
+<section id="secrets" class="field-page" aria-label="Secrets" hidden></section>
+<section id="map" hidden class="field-page" aria-labelledby="map-title">
+<div class="field-head"><h1 id="map-title">Leonida map</h1><button id="map-full" type="button" aria-controls="map-view" aria-expanded="false"><span class="map-size-icon" aria-hidden="true"></span><span id="map-size-label">Open full screen</span></button></div>
+<div class="map-toolbar"><label for="map-destination">Map destination</label><select id="map-destination"></select><a class="source-link" href="https://vice-map.com/map" target="_blank" rel="noopener noreferrer">Open full world map</a></div>
+<p class="map-notice" id="map-notice" role="status" hidden></p>
+<aside id="map-secret" hidden><strong id="map-secret-title"></strong><span id="map-secret-marker"></span><div><a id="map-secret-guide" href="#secrets">Walkthrough</a></div></aside>
+<div id="map-view"></div></section>
+<footer>Unofficial GTA VI companion</footer>
+</main>
+<nav class="mobile-nav" aria-label="Phone navigation"></nav>
+<dialog id="detail" aria-labelledby="detail-title"><div class="sheet"><div class="sheet-head"><div id="detail-category" class="kicker"></div><button class="icon-btn" aria-label="Close details" id="close"><i data-i="close"></i></button></div><div id="detail-body"></div></div></dialog>
+<noscript>Turn on JavaScript to use the GTA VI guide.</noscript>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a645d2975b7d98ae',t:'MTc5NjMzNTAwMA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/GTA-6-Guide/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a645d2975b7d98ae',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body></html>

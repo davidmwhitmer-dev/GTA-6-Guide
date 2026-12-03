@@ -1,0 +1,93 @@
+#map-view { margin-top:16px; }
+#map-view iframe { display:block;width:100%;height:68vh;height:clamp(340px,calc(100svh - 220px),800px);border:1px solid var(--border);border-radius:12px;background:var(--card); }
+.map-credit { color:var(--muted);font-size:.85rem; }
+.map-credit a { color:var(--mint); }
+
+#map .field-head { align-items:center; flex-wrap:wrap; }
+#map-full {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  min-height:44px; padding:8px 14px; border-radius:10px;
+  background:var(--pink); color:#251020; font-weight:700; font-size:.92rem;
+}
+#map-full:hover { background:#ffa1c7; }
+#map-full:active { background:#f56ca3; }
+.map-size-icon {
+  width:16px; height:16px;
+  background:
+    linear-gradient(currentColor,currentColor) top left/6px 2px,
+    linear-gradient(currentColor,currentColor) top left/2px 6px,
+    linear-gradient(currentColor,currentColor) bottom right/6px 2px,
+    linear-gradient(currentColor,currentColor) bottom right/2px 6px;
+  background-repeat:no-repeat;
+}
+#map-full[aria-expanded="true"] .map-size-icon {
+  background:linear-gradient(45deg,transparent 44%,currentColor 45% 55%,transparent 56%),
+             linear-gradient(-45deg,transparent 44%,currentColor 45% 55%,transparent 56%);
+}
+body.expanded-map { overflow:hidden; }
+.expanded-map > .top, .expanded-map > .mobile-nav,
+.expanded-map main > :not(#map), .expanded-map .map-credit { display:none; }
+.expanded-map #map {
+  position:fixed; inset:0; height:100%; height:100dvh; margin:0; z-index:10;
+  display:flex; flex-direction:column; background:var(--bg);
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.expanded-map #map .field-head { padding:6px 12px; }
+.expanded-map #map-title { font-size:1.15rem; letter-spacing:-.035em; }
+.expanded-map #map-view { flex:1; min-height:0; margin:0; }
+.expanded-map #map-view iframe { height:100%; border:0; border-radius:0; }
+#map-secret {margin-top:16px;border-left:2px solid var(--pink);padding:2px 14px}
+#map-secret strong,#map-secret span {display:block}
+#map-secret span {font-size:.85rem;color:var(--mint);margin-top:2px}
+#map-secret div {display:flex;flex-wrap:wrap;gap:0 16px}
+.expanded-map #map-secret {display:none}
+.waypoint-surface {position:relative;isolation:isolate;width:100%;height:clamp(340px,calc(100svh - 300px),780px);border:1px solid var(--border);border-radius:12px;background:#222936}
+.expanded-map .waypoint-surface {height:100%;border:0;border-radius:0}
+#map-secret:has(+ #map-view .waypoint-surface) {display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:10px}
+#map-secret div {grid-column:2;grid-row:1/3}
+.expanded-map #map-secret:has(+ #map-view .waypoint-surface),#map-secret[hidden] {display:none!important}
+.secret-list-icon {display:grid;place-items:center;flex:0 0 32px;height:32px;border-radius:9px;background:#382332;color:var(--pink)}
+.secret-list-icon svg {width:21px;height:21px}
+.mission-map-button {background:var(--mint)}
+.location-glyph {--pin:#ff79b2;pointer-events:none!important;filter:drop-shadow(0 2px 3px #000a)}
+.location-glyph.mission {--pin:#82f5cf}
+.pin-shape {position:absolute;inset:0;background:#221522;clip-path:polygon(50% 100%,7% 53%,2% 35%,6% 20%,19% 7%,35% 1%,65% 1%,81% 7%,94% 20%,98% 35%,93% 53%)}
+.pin-shape:after {content:"";position:absolute;inset:2px 2px 3px;background:var(--pin);clip-path:inherit}
+.pin-art {position:absolute;top:5px;left:8px;width:22px;height:22px;color:#20131c}
+.pin-art svg {width:100%;height:100%}
+.recenter-point {display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 12px;border:1px solid #68596b;border-radius:9px;background:#1d1724;color:#fff;font:650 .87rem var(--head);cursor:pointer}
+.recenter-point svg {width:18px;fill:none;stroke:currentColor;stroke-width:1.8}
+.waypoint-surface .leaflet-control-zoom a {background:#1d1724;color:white;width:42px;height:42px;line-height:42px;text-decoration:none}
+.waypoint-surface .leaflet-control-attribution {font:10px/1.5 system-ui;background:#16131ce6;color:#d2cbd6}
+.waypoint-surface .leaflet-control-attribution a {color:#eee}
+@media(max-width:600px){
+  #map:has(.waypoint-surface) .field-head h1 {font-size:1.65rem}
+  #map:has(.waypoint-surface) #map-full {font-size:.86rem;padding:8px 12px}
+  .waypoint-surface {height:clamp(240px,calc(100svh - 325px),680px)}
+  .expanded-map .waypoint-surface {height:100%}
+}
+
+.map-toolbar {display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:18px 0 8px}
+.map-toolbar label {font-weight:600}
+.map-toolbar select {font:inherit;min-height:44px;max-width:100%;min-width:0;background:#201d24;color:var(--ink);border:1px solid var(--border);border-radius:8px;padding:7px 10px}
+.map-toolbar a {margin-left:auto;display:inline-flex;align-items:center;min-height:44px}
+.map-notice {color:var(--muted);margin:12px 0}
+.location-glyph.overview-pin {pointer-events:auto!important;cursor:pointer}
+.overview-pin .pin-art {width:17px;height:17px;left:5.5px;top:4px}
+.location-glyph.done-pin {--pin:var(--mint)}
+.done-pin .pin-art svg {display:none}
+.done-pin .pin-art {display:grid;place-items:center}
+.done-pin .pin-art::after {content:'';width:46%;height:24%;border:solid currentColor;border-width:0 0 2.5px 2.5px;transform:translateY(-10%) rotate(-45deg)}
+.overview-pin:focus-visible {outline:3px solid white;outline-offset:3px}
+.external-waypoint {border:1px solid var(--border);border-radius:12px;background:var(--card);padding:16px}
+.external-waypoint p {margin:0 0 15px;max-width:65ch}
+.expanded-map .map-toolbar {padding:0 12px;margin:0 0 4px}
+.expanded-map .map-toolbar>a,.expanded-map .map-toolbar label {display:none}
+.expanded-map #map-view .external-waypoint {margin:0 12px}
+@media(max-width:600px) {
+  .map-toolbar {display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:12px 0 0}
+  .map-toolbar select {grid-row:2;grid-column:1/-1;width:100%}
+  .map-toolbar a {font-size:.84rem}
+  .expanded-map .map-toolbar {display:block}
+  .expanded-map .map-toolbar select {width:100%}
+}
