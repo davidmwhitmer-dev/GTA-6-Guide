@@ -75,10 +75,22 @@ def discover(content, path, origin):
     return found
 
 def rewrite(content, base, origin):
-    content = re.sub(r"""(["'=(])/(?!/|api/)(?=[a-zA-Z0-9_-])""",
-                     lambda m: m.group(1) + base, content)
+    # Only rewrite known absolute asset paths. Broad '/...'-rewriting damages
+    # JavaScript regex literals (/wanted/) and in-app hash routes (/full).
+    names = r"(?:art/|vendor/|app\.js\b|style\.css\b|home\.css\b|fieldguide\.css\b|fieldguide\.js\b|story-data\.js\b|catalog\.js\b|secret-browser\.css\b|secret-browser\.js\b|secrets\.js\b|map\.css\b|map\.js\b|map-pins\.js\b|sw\.js\b|app\.webmanifest\b)"
+    pattern = r"(?P<prefix>[\"'=\(])/(?P<path>" + names + ")"
+    content = re.sub(pattern, lambda m: m.group("prefix") + base + m.group("path"), content)
     return content.replace(origin + "/art/", base + "art/").replace(
         origin + "/vendor/", base + "vendor/")
+
+def strip_cloudflare_injection(content):
+    # The origin may inject a Cloudflare challenge script. Do not copy it
+    # into a separately hosted GitHub Pages site.
+    if "window.__CF$cv$params" not in content:
+        return content
+    return re.sub(
+        r"<script>\(function\(\)\{function c\(\)\{[\s\S]*?__CF\$cv\$params[\s\S]*?</script>",
+        "", content)
 
 def shim(html, base):
     # Guest checklists use the site's existing localStorage fallback after 401.
@@ -113,7 +125,7 @@ def main():
     base = "/" + args.repo.strip("/") + "/"
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    source = get(origin + "/").decode("utf-8")
+    source = strip_cloudflare_injection(get(origin + "/").decode("utf-8"))
     required = discover(source, "index.html", origin)
     queue = required | set(OPTIONAL)
     copied, failures = set(), {}
