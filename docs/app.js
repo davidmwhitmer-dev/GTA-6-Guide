@@ -35,11 +35,11 @@ const featured=[/250,?000|money/i,/body armou?r/i,/^raise wanted/i,/^infinite am
 function rank(item){const i=featured.findIndex(re=>re.test(item.name));return i<0?(item.sequence?10:20):i;}
 const ordered=catalog.slice().sort((a,b)=>rank(a)-rank(b));
 function theme(item){
-  if(/GTA-6-Guide/250,?000|money/i.test(item.name))return ['cash','#83e1b3'];
-  if(/GTA-6-Guide/body armou?r/i.test(item.name))return ['shield','#8cbdfc'];
-  if(/GTA-6-Guide/wanted/i.test(item.name))return ['star','#ffbf7d'];
-  if(/GTA-6-Guide/focus/i.test(item.name))return ['bolt','#e9a7d3'];
-  if(/GTA-6-Guide/weather/i.test(item.name))return ['cloud','#91dbe3'];
+  if(/250,?000|money/i.test(item.name))return ['cash','#83e1b3'];
+  if(/body armou?r/i.test(item.name))return ['shield','#8cbdfc'];
+  if(/wanted/i.test(item.name))return ['star','#ffbf7d'];
+  if(/focus/i.test(item.name))return ['bolt','#e9a7d3'];
+  if(/weather/i.test(item.name))return ['cloud','#91dbe3'];
   return categories[item.category];
 }
 function sequence(value){return '<div class="seq" role="img" aria-label="'+[...value].map(d=>directions[d][0]).join(', ')+'">'+[...value].map(d=>'<span class="keycap">'+icon('up','style="transform:rotate('+directions[d][1]+'deg)"')+'</span>').join('')+'</div>';}
