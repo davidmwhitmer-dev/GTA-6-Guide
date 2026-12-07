@@ -1,35 +1,53 @@
 # GTA VI Guide
 
-The GitHub copy of the [public GTA VI Guide](https://vice-codes-ps5.greatbrownie1.chatgpt.site/) is in this repository.
+## Open and share the app
 
-## Migration status — December 3, 2026
+**[Open the GTA VI Guide](https://davidmwhitmer-dev.github.io/GTA-6-Guide/)**
 
-- **Imported:** 109 complete Secrets records to `docs/data/secrets.json`.
-- **Imported:** 28 public site assets to `docs/`, including the Home, Guide, Cheats, Secrets, and Map code and visual assets.
-- **Repaired:** a static-export path rewrite that affected several cheat-category expressions, full-screen map navigation, and the PWA manifest. Removed an injected Cloudflare challenge script.
-- **Checked:** the guide, cheat bookmarks, map, device-local secret checklist, 109-record catalog, and offline cache work under a GitHub Pages project path. The published app reads the repository’s own data and uses no ChatGPT API.
-- **Not yet deployed:** the first GitHub Actions run imported and committed the files, but deployment stopped at `actions/configure-pages` because GitHub Pages isn't enabled for this repository. Live browser testing is still required.
+Share this website link with friends:
 
-## One-time steps to publish
+https://davidmwhitmer-dev.github.io/GTA-6-Guide/
 
-1. The repository is currently **private**. If using GitHub Free, go to **Settings → General → Danger Zone → Change repository visibility → Public**. GitHub Pro and eligible plans can host Pages from private repositories, but the published website remains public.
-2. Go to **Settings → Pages → Build and deployment → Source → GitHub Actions**.
-3. Go to **Actions → GTA VI Guide - Import and deploy → Run workflow**, or rerun the latest failed workflow.
-4. After GitHub reports a successful deployment, test the following in Safari: https://davidmwhitmer-dev.github.io/GTA-6-Guide/
+The published app runs without a GitHub or ChatGPT account. Each visitor can use the Guide, Cheats, Secrets, and Map sections and keep their own completed secrets and saved cheats on their device.
 
-The deployment workflow is at `.github/workflows/pages.yml`. It uses the already-imported `docs/` content on subsequent runs.
+## Save it on your phone
 
-## What is and isn't included
+Open the website in your phone's browser and use its **Add to Home Screen** option to create a shortcut. Use the same browser or installed shortcut consistently for your saved progress.
 
-The site keeps its four navigation buttons and current secrets catalog. Each visitor's **Done** selections remain stored in that person's browser on that particular site. Because the GitHub domain differs from the old ChatGPT domain, existing saves stay at their original address. The GitHub version accepts an optional, player-confirmed transfer of completed secrets and saved cheats.
+## Personal progress
 
-GitHub Pages only serves static files. It doesn't provide the old site's private `/api/secrets` write endpoint or account-based checklist API. The GitHub copy instead reads `docs/data/secrets.json` and uses the guest/device checklist fallback. **The old daily discovery task is paused.** To add sourced finds, run `python3 scripts/update-secrets.py append verified-finds.json`, verify with `python3 scripts/update-secrets.py verify verified-finds.json`, and commit `docs/data/secrets.json`. Existing IDs remain stable.
+- Completed secrets and saved cheats are stored locally for each browser and site.
+- Friends using their own devices have independent checklists.
+- Progress does not automatically sync between devices or browsers.
+- Clearing site data, using private browsing, or changing devices can affect access to saved progress.
+- Content updates preserve stable secret IDs and do not reset the checklist as part of the update.
 
-**Don't remove the original site yet.** Keep it available until the Pages version is deployed and browser-tested, and until anyone who needs their previous checkmarks has transferred/recreated them.
+If you previously used the [original ChatGPT-hosted site](https://vice-codes-ps5.greatbrownie1.chatgpt.site/), its saved progress belongs to that site's address. The GitHub version supports an optional, player-confirmed transfer of completed secrets and saved cheats. Keep the original site available until anyone who needs their old progress has transferred or recreated it.
 
-## Structure
+## Publishing
 
-- `docs/` — static GitHub Pages app and full exported secrets catalog
-- `scripts/update-secrets.py` — validate the full catalog and append new sourced finds
-- `scripts/export_site.py` — source importer for one-time migration, failing if required assets or full catalog are unavailable
-- `.github/workflows/pages.yml` — GitHub Actions import/deployment workflow
+The repository is public and the site is published with **GitHub Pages**. GitHub reported a successful deployment in [this workflow run](https://github.com/davidmwhitmer-dev/GTA-6-Guide/actions/runs/47704453306).
+
+The workflow at `.github/workflows/pages.yml` publishes the static `docs/` directory. Changes to the configured app files on `main` trigger a new deployment. Check the [Actions page](https://github.com/davidmwhitmer-dev/GTA-6-Guide/actions) for deployment results.
+
+After app changes, check the four main sections, map navigation, bookmarks, checklist persistence, and offline behavior on a phone.
+
+## Updating the secrets catalog
+
+The published app reads `docs/data/secrets.json` and does not require the old site's private API. At this documentation update, the catalog contains **120 records**.
+
+To append sourced finds:
+
+```bash
+python3 scripts/update-secrets.py append verified-finds.json
+python3 scripts/update-secrets.py verify verified-finds.json
+```
+
+Review and commit the catalog changes to publish them. Preserve existing IDs so content updates stay separate from each visitor's saved completion state.
+
+## Repository structure
+
+- `docs/` — static app, visual assets, offline cache, and secrets catalog
+- `scripts/update-secrets.py` — validate the catalog and append sourced finds
+- `scripts/export_site.py` — importer retained for the original migration
+- `.github/workflows/pages.yml` — GitHub Pages deployment workflow
