@@ -55,3 +55,30 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Verify public app and secrets catalog
+        env:
+          PUBLISHED_SITE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import time
+          import urllib.request
+          from pathlib import Path
+          from urllib.parse import urljoin
+
+          base = os.environ["PUBLISHED_SITE_URL"]
+          for relative in ("index.html", "data/secrets.json"):
+              url = urljoin(base, "" if relative == "index.html" else relative)
+              expected = (Path("docs") / relative).read_bytes()
+              for attempt in range(3):
+                  try:
+                      with urllib.request.urlopen(url, timeout=20) as response:
+                          if response.status != 200 or response.read() != expected:
+                              raise RuntimeError(f"Published content does not match: {relative}")
+                      print(f"Public access verified: {url}")
+                      break
+                  except Exception:
+                      if attempt == 2:
+                          raise
+                      time.sleep(3)
+          PY
