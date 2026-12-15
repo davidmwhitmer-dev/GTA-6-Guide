@@ -41,7 +41,7 @@ def validate(record, existing=False):
     require(isinstance(record, dict), "Expected a secret object")
     secret_id = text_field(record.get("id"), "id")
     require(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", secret_id) and len(secret_id) <= 100
-            and secret_id != "routes", f"Invalid secret ID: {secret_id}")
+            and secret_id not in {"new", "saved", "payouts", "routes", "rumors"}, f"Invalid secret ID: {secret_id}")
     for field in ("title", "area", "location"):
         text_field(record.get(field), field)
     categories = record.get("categories")
@@ -75,6 +75,21 @@ def validate(record, existing=False):
         for axis in ("x", "y"):
             require(type(pin.get(axis)) in (float, int) and 0 <= pin[axis] <= 100,
                     f"{secret_id}: {axis} must be a percentage")
+    if "highlights" in record:
+        info = record["highlights"]
+        require(isinstance(info, dict) and set(info) <= {"reward", "time", "value", "chapter", "dive", "repeat"},
+                f"{secret_id}: invalid highlights")
+        for field in ("reward", "time"):
+            if field in info:
+                text_field(info[field], field)
+        for field in ("value", "chapter"):
+            if field in info:
+                require(type(info[field]) is int and info[field] > 0, f"{secret_id}: invalid {field}")
+        if "value" in info:
+            require("reward" in info, f"{secret_id}: provide payout context in reward")
+        for field in ("dive", "repeat"):
+            if field in info:
+                require(isinstance(info[field], bool), f"{secret_id}: invalid {field}")
     if "added" in record:
         day = text_field(record["added"], "publication date")
         require(datetime.date.fromisoformat(day).isoformat() == day,

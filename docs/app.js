@@ -1,5 +1,11 @@
 'use strict';
 const icons = {
+  share:'<path d="M12 15V3M7 8l5-5 5 5M5 11H3v10h18V11h-2"/>',
+  check:'<path d="m4 12 5 5L20 6"/>',
+  box:'<path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10M7 5l10 5"/>',
+  play:'<path d="M6 3v18l15-9z"/>',
+  arrow:'<path d="M4 12h16m-7-7 7 7-7 7"/>',
+  target:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/>',
   secret:'<path d="m3 9 4-5h10l4 5-9 12zM3 9h18M8 9l4 12 4-12m-8 0 4-5 4 5"/>',
   mission:'<path d="M5 21V4c5-4 9 4 15 0v10c-6 4-10-4-15 0"/>',
   map:'<path d="m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17"/>',
@@ -47,19 +53,25 @@ function cheatRow(item){
 
   const marked=saved.has(item.id);
   const title=esc(item.name);
-  const status=item.sequence ? item.category : item.category+' · Input unconfirmed';
+  const status=[item.category,item.sequence?(item.notes?'Conflicting reports':'Published code'):'Input unconfirmed',kit.has('unlock',item.id)?'✓ Unlocked':''].filter(Boolean).join(' · ');
   return '<li class="cheat-row">'+
     '<button class="open-row" data-open="'+esc(item.id)+'" aria-haspopup="dialog" aria-label="Open '+title+'">'+
-    '<span class="row-copy"><strong>'+title+'</strong><small>'+esc(status)+'</small></span></button>'+
+    '<span class="cheat-art" style="color:'+theme(item)[1]+'">'+icon(theme(item)[0])+'</span><span class="row-copy"><strong>'+title+'</strong><small>'+esc(status)+'</small></span></button>'+
     '<button class="icon-btn row-save" data-save="'+esc(item.id)+'" aria-label="'+(marked?'Unsave ':'Save ')+title+'" aria-pressed="'+marked+'">'+icon('bookmark')+'</button></li>';
 }
 function normalize(value){return value.toLowerCase().replace(/[,.$’']/g,'');}
+let cheatView='all';
+el('cheat-views').onclick=e=>{
+  if(!e.target.dataset.cheats)return;
+  cheatView=e.target.dataset.cheats;render();
+};
 function render(){
+  for(const b of el('cheat-views').children)b.setAttribute('aria-pressed',b.dataset.cheats===cheatView);
   const words=normalize(el('search').value.trim()).split(/\s+/).filter(Boolean);
   const visible=ordered.filter(item=>{
     if(cheatSection==='saved'&&!saved.has(item.id))return false;
     if(category!=='All'&&category!==item.category)return false;
-    if(el('codes').checked&&!item.sequence)return false;
+    if(cheatView==='known'&&(!item.sequence||item.notes)||cheatView==='conflict'&&!item.notes||cheatView==='missing'&&item.sequence||cheatView==='unlocked'&&!kit.has('unlock',item.id))return false;
     const aliases={money:'cash dollars money 250k', 'body-armor':'armour armor health shield', 'raise-wanted':'stars police cops'};
     const hay=normalize([item.id,item.name,item.effect,item.category,item.unlock,aliases[item.id]||''].join(' '));
     return words.every(w=>hay.includes(w));
@@ -69,7 +81,7 @@ function render(){
   const emptySaved=cheatSection==='saved'&&!saved.size;
   el('cards').innerHTML='<li class="empty"><h3>'+(emptySaved?'No saved cheats yet':'No matching cheats')+'</h3><p>'+(emptySaved?'Tap the bookmark on a cheat to keep it here.':'Try another search or clear your filters.')+'</p><button class="action" data-reset>'+(emptySaved?'Browse cheats':'Clear filters')+'</button></li>';
 }
-function reset(){category='All';el('category-filter').value=category;el('search').value='';el('codes').checked=false;}
+function reset(){category='All';el('category-filter').value=category;el('search').value='';cheatView='all';}
 function canonicalHash(hash){
   const aliases={'#library':'#cheats','#saved':'#cheats/saved','#progress':'#guide/story','#guide/codes':'#cheats/how-to','#guide/collectibles':'#secrets/routes','#guide/secrets':'#secrets'};
   for(const [oldPath,newPath] of Object.entries(aliases)){
@@ -89,8 +101,12 @@ function changeTab(){
     if(on)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
   });
   const routes=tab==='secrets'&&section==='routes';
-  const panel=routes?'guide':tab==='cheats'?'library':tab;
-  for(const page of ['home','guide','library','secrets','map'])el(page).hidden=page!==panel;
+  const panel=routes?'guide':tab==='secrets'&&section==='rumors'?'leads':tab==='cheats'?'library':tab;
+  window.scrollTo(0,0);
+  if(tab!=='map') atlasUI.away();
+  for(const page of ['home','guide','library','secrets','map','leads'])el(page).hidden=page!==panel;
+  if(panel==='home') kit.home();
+  if(panel==='leads') kit.rumors();
   if(panel==='guide')self.showFieldGuide(routes?'collectibles':section,mission);
   if(panel==='secrets')self.showSecrets(section);
   const expandedMap=tab==='map' && mission==='full';
@@ -111,7 +127,6 @@ function changeTab(){
     el('cheat-list').hidden=cheatSection==='how-to';
     if(cheatSection!=='how-to'){reset();render();}
   }
-  window.scrollTo(0,0);
 }
 function importCheatBookmarks(ids){
   const stored=JSON.parse(localStorage.getItem(storeKey)||'[]');
@@ -120,20 +135,26 @@ function importCheatBookmarks(ids){
   localStorage.setItem(storeKey,JSON.stringify([...combined]));
   saved=combined;
 }
-function toggleSave(id){if(saved.has(id))saved.delete(id);else saved.add(id);try{localStorage.setItem(storeKey,JSON.stringify([...saved]));}catch{}render();}
+function toggleSave(id){
+  try{
+    const next=new Set(JSON.parse(localStorage.getItem(storeKey)||'[]'));
+    if(next.has(id))next.delete(id);else next.add(id);
+    localStorage.setItem(storeKey,JSON.stringify([...next]));saved=next;render();
+  }catch{kit.toast('Could not save. Check browser storage.');}
+}
 function renderDetails(item){
   const [ico,color]=theme(item);
   el('detail-category').style.setProperty('--accent',color);
   el('detail-category').innerHTML=icon(ico)+esc(item.category.toUpperCase());
   const note=item.notes?'<p class="note">'+esc(item.notes)+'</p>':'';
-  el('detail-body').innerHTML='<h2 id="detail-title">'+esc(item.name)+'</h2><p>'+esc(item.effect)+'</p><section><h3>PS5 button sequence</h3>'+(item.sequence?'<p>Open the phone with D-pad Up. Hold L1, press R1, then enter</p>'+sequence(item.sequence):'<p>The button sequence is still unconfirmed.</p>')+'</section><section><h3>How to unlock</h3><p>'+esc(item.unlock)+'</p></section>'+note+'<section><h3>Sources</h3><div class="source">'+item.sources.map(s=>'<a rel="noopener" target="_blank" href="'+esc(s.url)+'">'+esc(s.name)+'</a>').join(' · ')+'</div></section><button class="action" id="detail-save" aria-pressed="'+saved.has(item.id)+'">'+icon('bookmark')+(saved.has(item.id)?'Remove from saved':'Save cheat')+'</button>';
+  el('detail-body').innerHTML='<h2 id="detail-title">'+esc(item.name)+'</h2><p>'+esc(item.effect)+'</p><section><h3>PS5 button sequence</h3>'+(item.sequence?'<p>Open the phone with D-pad Up. Hold L1, press R1, then enter</p>'+sequence(item.sequence):'<p>The button sequence is still unconfirmed.</p>')+'</section><section><h3>How to unlock</h3><p>'+esc(item.unlock)+'</p></section>'+note+'<section><h3>Sources</h3><div class="source">'+item.sources.map(s=>'<a rel="noopener" target="_blank" href="'+esc(s.url)+'">'+esc(s.name)+'</a>').join(' · ')+'</div></section><button class="action" id="detail-save" aria-pressed="'+saved.has(item.id)+'">'+icon('bookmark')+(saved.has(item.id)?'Remove from saved' :'Save cheat')+'</button><button class="tool unlock" id="unlock" aria-pressed="'+kit.has('unlock',item.id)+'">'+icon('check')+(kit.has('unlock',item.id)?'Unlocked':'Mark unlocked')+'</button>';
 }
 const dialog=el('detail');
 function openDetail(id){active=catalog.find(x=>x.id===id);if(!active)return;renderDetails(active);dialog.showModal();dialog.scrollTop=0;el('close').focus();}
 el('close').onclick=()=>dialog.close();
 dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
 dialog.addEventListener('close',()=>{const back=active&&el('cards').querySelector('[data-open="'+CSS.escape(active.id)+'"]');if(back)back.focus({preventScroll:true});active=null;});
-el('detail-body').onclick=e=>{if(e.target.closest('#detail-save')&&active){toggleSave(active.id);renderDetails(active);el('detail-save').focus({preventScroll:true});}};
+el('detail-body').onclick=e=>{if(e.target.closest('#unlock')&&active){kit.toggle('unlock',active.id);renderDetails(active);render();el('unlock').focus({preventScroll:true});}else if(e.target.closest('#detail-save')&&active){toggleSave(active.id);renderDetails(active);el('detail-save').focus({preventScroll:true});}};
 el('cards').onclick=e=>{
   const save=e.target.closest('[data-save]'),open=e.target.closest('[data-open]');
   if(save){const id=save.dataset.save;toggleSave(id);el('cards').querySelector('[data-save="'+CSS.escape(id)+'"]')?.focus({preventScroll:true});}
@@ -142,8 +163,11 @@ el('cards').onclick=e=>{
 };
 for(const name of Object.keys(categories).filter(name=>name!=='All'))el('category-filter').add(new Option(name,name));
 el('category-filter').onchange=event=>{category=event.target.value;render();};
-el('search').addEventListener('input',render);el('codes').addEventListener('change',render);
-document.addEventListener('click',e=>{const link=e.target.closest('a[href^="#"]');if(!link)return;e.preventDefault();if(location.hash!==link.hash)history.pushState(null,'',link.hash);changeTab();});
+el('search').addEventListener('input',render);
+document.addEventListener('click',e=>{const link=e.target.closest('a[href^="#"]');if(!link||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();if(location.hash!==link.hash)history.pushState(null,'',link.hash);changeTab();});
 window.addEventListener('hashchange',changeTab);
+window.addEventListener('storage',event=>{
+ if(event.key===storeKey||event.key===null){try{saved=new Set(JSON.parse(localStorage.getItem(storeKey)||'[]'));if(tab==='cheats')render();}catch{}}
+});
 changeTab();
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{});});}

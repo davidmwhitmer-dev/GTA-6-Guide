@@ -37,6 +37,7 @@ let activeMap, activeKey, mapObserver, refocus, mapRequest = 0;
 let optionsSignature = '';
 
 function releaseMap() {
+  atlasUI.clear();
   mapObserver?.disconnect();
   activeMap?.remove();
   activeMap = null;
@@ -149,7 +150,7 @@ function drawSheet(sheetId, key, point, title, kind) {
   const items=point?[]:self.LEONIDA_SECRETS.filter(s=>s.pin?.sheet===sheetId);
   const identity=JSON.stringify(point?[key,point,title]:[sheetId,items.map(s=>[s.id,s.title,s.pin.x,s.pin.y,s.pin.area])]);
   if(activeKey===identity&&activeMap){
-    activeMap.invalidateSize({pan:false});
+    activeMap.invalidateSize({pan:true,animate:false});
     return;
   }
   releaseMap();
@@ -165,10 +166,13 @@ function drawSheet(sheetId, key, point, title, kind) {
   const featureBounds=items.length>1?L.latLngBounds(items.map(s=>coordinates(sheet,s.pin))):null;
   refocus=()=>point?activeMap.setView(coordinates(sheet,point),point.area?-.75:.75,{animate:false})
     :activeMap.fitBounds(featureBounds||bounds,{padding:[34,48],maxZoom:-1,animate:false});
-  refocus();
+  if(!point&&atlasUI.positions[sheetId]){const [center,z]=atlasUI.positions[sheetId];activeMap.setView(center,z,{animate:false});}else refocus();
   L.imageOverlay('./art/maps/'+sheet.image,[[-sheet.height,sheet.left||0],[0,sheet.right||sheet.width]],{alt:sheet.name+' map'}).addTo(activeMap);
-  if(point){mapPin(sheet,point,title,kind,null,kind==='secret'?key.slice(7):null);}
-  else for(const item of items)mapPin(sheet,item.pin,item.title,'secret','secret-'+item.id,item.id);
+  if(point&&kind!=='secret')mapPin(sheet,point,title,kind,null,null);
+  else atlasUI.draw(activeMap,sheetId,point?key.slice(7):'');
+  // The details panel changes the usable map area before the observer starts.
+  activeMap.invalidateSize({pan:true,animate:false});
+  if(point)refocus();
   L.control.zoom({position:'topleft'}).addTo(activeMap);
   const locate=L.control({position:'bottomleft'});
   locate.onAdd=()=>{
@@ -189,8 +193,8 @@ function drawSheet(sheetId, key, point, title, kind) {
     if(!surface.clientWidth||!surface.clientHeight)return;
     if(lastWidth===surface.clientWidth&&lastHeight===surface.clientHeight)return;
     lastWidth=surface.clientWidth;lastHeight=surface.clientHeight;
-    activeMap.invalidateSize({pan:false});
-    refocus();
+    activeMap.invalidateSize({pan:true,animate:false});
+    if(point)refocus();
   });
   mapObserver.observe(surface);
 }
@@ -219,12 +223,13 @@ function showMapRoute(key,expanded,loaded) {
   const point=secret?.pin||self.GUIDE_PINS[key];
   updateMapOptions(key);
   const sheetId=key==='sheet-atlas'?'atlas':key==='sheet-vice'?'vice':'leonida';
-  document.getElementById('map-title').textContent=expanded&&point?point.label:'Leonida map';
+  document.getElementById('map-title').textContent='Leonida map';
   setMapNotice('');
   if((secret||mission)&&point){
     const title=(secret||mission).title;
     const label=point.external?'Source map':point.area?'Search area':secret?'Marked location':point.transition?'Story transition':point.objective?'Mission objective':'Mission location';
     routeNote(title,label+' · '+point.label,secret?'#secrets/'+secret.id:'#guide/'+(key.startsWith('side-')?'activities':'story')+'/'+key,secret?'Back to secret':'Back to mission',secret?.id);
+    if(secret&&!point.external)mapNote.hidden=true;
     if(point.external&&/^https:\/\//.test(point.external)){drawExternal(secret);return;}
     if(Object.hasOwn(mapSheets,point.sheet)){drawSheet(point.sheet,key,point,title,secret?'secret':'mission');return;}
   }
@@ -251,7 +256,9 @@ function showMapRoute(key,expanded,loaded) {
 self.showLiveMap = function(key,expanded) {
   const request=++mapRequest;
   mapSizeButton.setAttribute('aria-expanded',String(expanded));
-  document.getElementById('map-size-label').textContent=expanded?'Exit full screen':'Open full screen';
+  document.getElementById('map-size-label').textContent=expanded?'Exit':'Full screen';
+  if(!key&&atlasUI.resume&&atlasUI.resume!=='leonida'){key='sheet-'+atlasUI.resume;history.replaceState(history.state,'',mapRoute(key));}
+  atlasUI.resume='';
   showMapRoute(key,expanded,false);
   refreshMapChecklist();
   self.secretChecklist?.load();

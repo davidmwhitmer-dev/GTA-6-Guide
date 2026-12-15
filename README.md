@@ -18,7 +18,8 @@ Open the website in your phone's browser and use its **Add to Home Screen** opti
 
 - Completed secrets and saved cheats are stored locally for each browser and site.
 - Friends using their own devices have independent checklists.
-- Progress does not automatically sync between devices or browsers.
+- Use **My saves → Save backup** to keep a JSON copy. On another device, import the file and confirm the merge. Unknown IDs are skipped. A backup can include personal leads and source links, so keep it private.
+- Supported desktop browsers can also merge additions through a folder you select, including a cloud drive folder. This checks the file while the page is open. Removals and edits can differ between copies. On iPhone, use the backup and import buttons with Files or iCloud Drive.
 - Clearing site data, using private browsing, or changing devices can affect access to saved progress.
 - Content updates preserve stable secret IDs and do not reset the checklist as part of the update.
 
@@ -34,7 +35,11 @@ After app changes, check the four main sections, map navigation, bookmarks, chec
 
 ## Updating the secrets catalog
 
-The published app reads `docs/data/secrets.json` and does not require the old site's private API. At this documentation update, the catalog contains **120 records**.
+The published app reads `docs/data/secrets.json` and does not require the old site's private API. The interface derives the total from the catalog. Daily additions automatically appear in the list, map and home screen. IDs are permanent and the routes `new`, `saved`, `payouts`, `routes` and `rumors` are reserved.
+
+The optional `highlights` object can include a short `reward`, a numeric `value` for a documented payout, a documented `chapter` number, `time` clues and boolean `dive` or `repeat` flags. Include only sourced facts. Fees are excluded from the ranking. Earlier entries have companion metadata in `docs/finds.js`. A search area is approximate. Keep `pin.area` set to true unless the marker has been checked. The map uses three different image coordinate systems.
+
+YouTube previews are loaded from the linked source when a player reveals a walkthrough. Source pages and clips need internet access. Maps and catalog are cached after a complete online load.
 
 To append sourced finds:
 

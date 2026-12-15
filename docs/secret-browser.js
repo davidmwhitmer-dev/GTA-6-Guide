@@ -15,7 +15,16 @@ const guideStorageKey = 'gta-vi:' + new URL('./', location.href).pathname + ':';
   const cacheKey=guideStorageKey+'catalog-v1';
   const guestPrefix=guideStorageKey+'done-v1/';
   let filter='All', term='', selected='', catalogVersion='';
-  const views=[['all','All'],['todo','To do'],['done','Done']];
+  const views=[['all','All'],['todo','To do'],['done','Done'],['saved','Saved']];
+  let sort='latest',feature='',lastOpen='',revealed='',lastScroll=0;
+  function resetFilters(){term='';filter='All';view='all';feature='';sort='latest'}
+  function match(s){
+    const f=kit.extra(s);
+    if(view==='saved'?!kit.has('star',s.id):view!=='all'&&status(s.id)!==view)return false;
+    if(filter!=='All'&&!s.categories.includes(filter))return false;
+    if(feature==='video'&&!kit.footage(s)||feature==='new'&&!kit.isNew(s)||feature==='dive'&&!f.dive||feature==='early'&&!(f.chapter<=2)||feature==='pin'&&s.pin.area||feature==='repeat'&&!f.repeat||feature==='night'&&!f.time||feature==='money'&&!(f.value&&s.sources?.length))return false;
+    return !term||kit.matches(s,term);
+  }
   let view='all', storageAvailable=true, completed=new Set();
   const failedWrites=new Map();
   let transfer=null, transferMessage='';
@@ -34,17 +43,18 @@ const guideStorageKey = 'gta-vi:' + new URL('./', location.href).pathname + ':';
   }
   try{merge(JSON.parse(localStorage.getItem(cacheKey)))}catch{}
   let pending=null, checked=0;
-  self.loadSecretCatalog=()=>{
+  self.loadSecretCatalog=(force=false)=>{
     if(pending)return pending;
-    if(Date.now()-checked<60000)return Promise.resolve();
+    if(!force&&Date.now()-checked<60000)return Promise.resolve(true);
     pending=(async()=>{
       try{
         const result=await fetch('./data/secrets.json',{cache:'no-cache',headers:{Accept:'application/json'}});
         if(!result.ok)return;
         const data=await result.json();
         if(!Array.isArray(data.secrets))return;
-        merge(data.secrets); checked=Date.now();
+        merge(data.secrets); checked=Date.now();kit.noteVisit();
         try{localStorage.setItem(cacheKey,JSON.stringify(data.secrets))}catch{}
+        return true;
       }catch{}finally{pending=null;}
     })();
     return pending;
@@ -73,7 +83,7 @@ const guideStorageKey = 'gta-vi:' + new URL('./', location.href).pathname + ':';
     }
     refreshProgress();
   }
-  self.secretChecklist={load,status};
+  self.secretChecklist={load,status,save,redraw:list};
 
   function captureTransfer(){
     if(!location.hash.startsWith('#import-checklist='))return;
@@ -139,7 +149,7 @@ const guideStorageKey = 'gta-vi:' + new URL('./', location.href).pathname + ':';
   function applyCompletion(id,desired){
     if(desired)completed.add(id);
     else completed.delete(id);
-    if(!page.hidden&&selected===id&&view!=='all'&&status(id)!==view){
+    if(!page.hidden&&selected===id&&['done','todo'].includes(view)&&status(id)!==view){
       selected='';
       if(location.hash==='#secrets/'+id)history.replaceState(null,'','#secrets');
     }
@@ -152,7 +162,7 @@ const guideStorageKey = 'gta-vi:' + new URL('./', location.href).pathname + ':';
       else localStorage.removeItem(guestPrefix+id);
       applyCompletion(id,desired);
     }catch{
-      failedWrites.set(id,desired);
+      failedWrites.set(id,desired);kit.toast('Could not save on this device.');
     }
     refreshProgress();
   }
@@ -168,7 +178,7 @@ const guideStorageKey = 'gta-vi:' + new URL('./', location.href).pathname + ':';
       button.disabled=button.dataset.secretView!=='all'&&!ready;
     }
     const notice=page.querySelector('.secret-sync');
-    const message=ready?'Your checkmarks are saved on this device.':'This browser couldn’t access your saved checkmarks. <button type="button" data-checklist-retry>Try again</button>';
+    const message=ready?(catalogVersion?'':'Loading the full catalog…'):'This browser couldn’t access your saved checkmarks. <button type="button" data-checklist-retry>Try again</button>';
     updateTransfer();
     if(notice.dataset.message!==message){
       notice.innerHTML=message;
@@ -180,26 +190,31 @@ const guideStorageKey = 'gta-vi:' + new URL('./', location.href).pathname + ':';
     const rows=page.querySelector('.secret-list');
     if(!rows)return;
     updateToolbar();
-    const query=term.trim().toLowerCase();
-    const matches=self.LEONIDA_SECRETS.filter(s=>(view==='all'||status(s.id)===view)&&(filter==='All'||s.categories.includes(filter))&&[s.title,s.area,...s.categories,s.location,...s.steps].join(' ').toLowerCase().includes(query));
-    const openDetails=rows.querySelector('.secret-reveal[aria-expanded="true"]')?.dataset.id;
+    const matches=self.LEONIDA_SECRETS.filter(match);
+    if(sort==='payouts')matches.sort((a,b)=>(kit.extra(b).value||0)-(kit.extra(a).value||0));
+    if(sort==='az')matches.sort((a,b)=>a.title.localeCompare(b.title));
+    if(sort==='place')matches.sort((a,b)=>a.area.localeCompare(b.area));
+    page.querySelector('#result-count').textContent=matches.length+' result'+(matches.length===1?'':'s');
+    page.querySelector('#reset-all').hidden=!term&&filter==='All'&&view==='all'&&!feature&&sort==='latest';
+    const openDetails=selected===revealed?revealed:'';
     const focus=rows.contains(document.activeElement)?document.activeElement:null;
     const focusedEntry=focus?.closest('article');
     const oldIndex=focusedEntry?Array.prototype.indexOf.call(rows.children,focusedEntry):-1;
     const focusId=focusedEntry?.querySelector('[data-secret]').dataset.secret;
-    const focusControl=focus?.closest('[data-check],[data-retry-id]')?'[data-check]':focus?.closest('.secret-map-button')?'.secret-map-button':focus?.closest('.secret-reveal')?'.secret-reveal':'[data-secret]';
+    const focusControl=focus?.closest('[data-fav]')?'[data-fav]':focus?.closest('[data-check],[data-retry-id]')?'[data-check]':focus?.closest('.secret-map-button')?'.secret-map-button':focus?.closest('.secret-reveal')?'.secret-reveal':'[data-secret]';
     const opened=selected && matches.some(s=>s.id===selected);
     rows.innerHTML=matches.map(s=>{
       const active=opened&&selected===s.id;
+      const [ico,tone]=kit.kind(s);
       const categories=s.categories.map(esc).join(' · ');
-      const date=/^\d{4}-\d{2}-\d{2}$/.test(s.added||'')?new Date(s.added+'T12:00:00Z'):null;
-      const added=date&&Number.isFinite(date.getTime())?' <time datetime="'+s.added+'">Added '+date.toLocaleDateString(undefined,{month:'short',day:'numeric',timeZone:'UTC'})+'</time>':'';
-      const actions=active?'<div class="secret-actions"><button type="button" class="secret-reveal" data-id="'+s.id+'" aria-controls="secret-details-'+s.id+'" aria-expanded="false">Reveal details</button><a class="secret-map-button" href="#map/secret-'+s.id+'">'+icon('map')+'Show on map</a></div><div hidden class="revealed-secret" id="secret-details-'+s.id+'"></div>':'';
+      const amount=kit.extra(s).value;
+      const added=kit.isNew(s)?' <em>NEW</em>':s.added?' <time>'+esc(kit.date(s))+'</time>':'';
+      const actions=active?`<div class="find-panel"><div class="tags">${kit.profile(s)}</div>${kit.actions(s)}<button class="secret-reveal" data-id="${s.id}" aria-controls="secret-details-${s.id}" aria-expanded="false">Reveal details</button><div hidden class="revealed-secret" id="secret-details-${s.id}"></div></div>`:'';
       const done=status(s.id)==='done';
       const label=done?'Done':'Mark done';
       const check='<button class="secret-check" type="button" data-check="'+s.id+'" aria-label="'+esc('Mark done: '+s.title)+'" aria-pressed="'+done+'"'+(!storageAvailable?' disabled':'')+'><span class="secret-check-icon" aria-hidden="true">'+(done?'✓':'')+'</span><span>'+label+'</span></button>';
       const error=failedWrites.has(s.id)?'<div class="secret-save-error" role="status">Couldn’t save on this device. <button type="button" data-retry-id="'+s.id+'">Retry</button></div>':'';
-      return '<article class="secret-entry'+(active?' chosen-secret':'')+'"><div class="secret-main"><button class="secret-select" type="button" data-secret="'+s.id+'" aria-expanded="'+!!active+'"><span><small>'+categories+added+'</small><strong>'+esc(s.title)+'</strong><span>'+esc(s.area)+'</span></span><i aria-hidden="true">'+(active?'−':'+')+'</i></button>'+check+'</div>'+error+actions+'</article>';
+      return `<article class="secret-entry ${active?'chosen-secret':''}" style="--tone:${tone}"><div class="secret-main"><button class="secret-select" data-secret="${s.id}" aria-expanded="${!!active}">${kit.badge(s)}<span><small>${categories}${added}</small><strong>${esc(s.title)} ${kit.has('star',s.id)?'★':''}</strong><span>${esc(s.area)}</span>${amount?'<span class="payout">'+esc(kit.extra(s).reward)+' · reported</span>':''}</span><i aria-hidden="true">${active?'−':'+'}</i></button>${check}</div>${error}${actions}</article>`;
     }).join('')||emptyList();
     if(openDetails&&openDetails===selected)reveal(rows.querySelector('.secret-reveal'));
     if(focusId){
@@ -211,7 +226,8 @@ const guideStorageKey = 'gta-vi:' + new URL('./', location.href).pathname + ':';
   }
   function emptyList(){
     if(view!=='all'&&!storageAvailable)return '';
-    if(term.trim()||filter!=='All')return '<p class="field-empty">No secrets match these filters.</p>';
+    if(view==='saved'&&!term&&filter==='All'&&!feature)return '<p class="field-empty">Open a secret and tap Save to keep it here.</p>';
+    if(term.trim()||filter!=='All'||feature)return '<p class="field-empty">No secrets match these filters.</p>';
     if(view==='done')return '<p class="field-empty">Your completed secrets will appear here.</p>';
     if(view==='todo')return '<p class="field-empty">You’ve completed every secret in the guide.</p>';
     return '<p class="field-empty">No secrets found.</p>';
@@ -224,28 +240,51 @@ const guideStorageKey = 'gta-vi:' + new URL('./', location.href).pathname + ':';
     button.setAttribute('aria-expanded',String(expanded));
     button.textContent=expanded?'Hide details':'Reveal details';
     block.hidden=!expanded;
+    revealed=expanded?id:'';
     if(!expanded||block.childElementCount)return;
-    const sources=(s.sources||[]).filter(source=>/^https:\/\//.test(source.url));
-    block.innerHTML='<p>'+esc(s.location)+'</p><ol>'+s.steps.map(step=>'<li>'+esc(step)+'</li>').join('')+'</ol>'+(sources.length?'<div class="guide-sources">'+sources.map(source=>'<a href="'+esc(source.url)+'" target="_blank" rel="noopener noreferrer">'+esc(source.name)+'</a>').join('')+'</div>':'');
+    block.innerHTML=kit.detail(s);
   }
+  window.addEventListener('scroll',()=>{if(!page.hidden)lastScroll=window.scrollY},{passive:true});
   self.showSecrets=id=>{
-    const direct=id||'';
+    const shortcut=['new','payouts','saved'].includes(id);
+    const direct=shortcut?'':id||'';
+    const returning=direct&&direct===lastOpen&&(!kit.get(direct)||match(kit.get(direct))),restore=lastScroll;
     selected=direct;
-    if(direct){filter='All';view='all';term='';}
+    if(shortcut||direct&&!returning){resetFilters();revealed='';lastOpen=''}
+    if(shortcut){
+      if(id==='saved')view='saved';
+      if(id==='new')feature='new';
+      if(id==='payouts'){feature='money';sort='payouts'}
+    }
+    if(direct){lastOpen=direct;if(kit.get(direct))kit.write('last',direct)}
     const viewButtons=views.map(([key,name])=>'<button type="button" data-secret-view="'+key+'">'+name+'</button>').join('');
-    page.innerHTML='<div class="field-head"><h1>Secrets</h1><a class="source-link" href="#secrets/routes">Collectible routes</a></div><aside class="checklist-transfer" hidden></aside><div class="secret-filterbar"><label class="search">'+icon('search')+'<input type="search" aria-label="Search secrets" placeholder="Search secrets or places" value="'+esc(term)+'"></label><label><span class="visually-hidden">Secret category</span><select aria-label="Secret category">'+['All',...categoryOrder].map(k=>'<option value="'+k+'"'+(k===filter?' selected':'')+'>'+(k==='All'?'All categories':k)+'</option>').join('')+'</select></label></div><div class="secret-progress-bar"><div class="secret-views" role="group" aria-label="Filter secrets by completion">'+viewButtons+'</div><span class="secret-count" role="status"></span></div><div class="secret-sync" role="status" hidden></div><div class="secret-list"></div>';
+    const options=(choices,val)=>Object.entries(choices).map(([key,name])=>`<option value="${esc(key)}" ${key===val?'selected':''}>${esc(name)}</option>`).join('');
+    page.innerHTML=`<div class="field-head"><h1>Secrets</h1><a class="source-link" href="#secrets/rumors">Rumor tracker ↗</a></div><aside class="checklist-transfer" hidden></aside>
+     <div class="secret-filterbar"><label class="search">${icon('search')}<input type="search" aria-label="Search secrets" placeholder="Search secrets" value="${esc(term)}"></label><button class="tool" id="more-filters" aria-expanded="${!!(feature||filter!=='All'||sort!=='latest')}">${icon('filters')}Filters</button></div>
+     <div id="facets" ${feature||filter!=='All'||sort!=='latest'?'':'hidden'}>
+      <select aria-label="Secret category" id="pick-cat">${options(Object.fromEntries(['All',...categoryOrder].map(k=>[k,k==='All'?'All categories':k])),filter)}</select>
+      <select aria-label="Feature" id="pick-extra">${options({'':'All features',new:'New finds',money:'Reported payouts',dive:'Underwater',early:'Seen in Ch. 1–2',night:'Time clues',repeat:'Respawns',video:'Has video',pin:'Marked spots'},feature)}</select>
+      <select aria-label="Sort by" id="pick-sort">${options({latest:'Newest first',payouts:'Highest value',az:'Title A–Z',place:'By location'},sort)}</select>
+      <small>Try “cash over $3000” or “underwater”. Values are reported estimates. Chapters reflect documented visits.</small>
+     </div>
+     <div class="secret-progress-bar"><div class="secret-views" role="group" aria-label="Filter secrets by completion">${viewButtons}</div><span class="secret-count" role="status"></span></div>
+     <div class="secret-sync" role="status" hidden></div><div class="result-bar"><span id="result-count" role="status"></span><button id="reset-all" hidden>Clear filters</button><a href="#secrets/routes">Collectible routes ↗</a></div><div class="secret-list"></div>`;
+    page.querySelector('#more-filters').onclick=e=>{const f=el('facets');f.hidden=!f.hidden;e.currentTarget.setAttribute('aria-expanded',!f.hidden)};
+    page.querySelector('#reset-all').onclick=()=>{resetFilters();history.replaceState(null,'','#secrets');self.showSecrets();};
     load();
     const focusEntry=()=>{
       if(!direct||page.hidden||selected!==direct)return;
       const match=page.querySelector('[data-secret="'+CSS.escape(direct)+'"]');
-      if(match)requestAnimationFrame(()=>{if(!page.hidden&&selected===direct)match.scrollIntoView({block:'nearest'});});
+      if(match)kit.write('last',direct);
+      if(match)requestAnimationFrame(()=>{if(!page.hidden&&selected===direct){if(returning)window.scrollTo(0,restore);else match.closest('article').scrollIntoView({block:'start'});}});
     };
     focusEntry();
     const originalVersion=catalogVersion;
-    self.loadSecretCatalog().then(()=>{
+    self.loadSecretCatalog().then(ok=>{
       if(page.hidden||location.hash.split('/')[0]!=='#secrets')return;
       if(catalogVersion!==originalVersion){list();focusEntry();}
       else updateTransfer();
+      if(!ok){const msg=page.querySelector('.secret-sync');msg.hidden=false;msg.textContent='Showing available entries. Connect to refresh the catalog.';}
     });
     updateTransfer();
   };
@@ -268,15 +307,15 @@ const guideStorageKey = 'gta-vi:' + new URL('./', location.href).pathname + ':';
     }
     const select=e.target.closest('[data-secret]');
     if(select){
-      selected=selected===select.dataset.secret?'':select.dataset.secret;
+      selected=selected===select.dataset.secret?'':select.dataset.secret;revealed='';lastOpen=selected;if(selected)kit.write('last',selected);
       history.replaceState(null,'',selected?'#secrets/'+selected:'#secrets');
       list();page.querySelector('[data-secret="'+CSS.escape(select.dataset.secret)+'"]')?.focus({preventScroll:true});
     }else if(e.target.closest('.secret-reveal'))reveal(e.target.closest('.secret-reveal'));
   });
   function resetSelection(){
-    selected='';if(location.hash!=='#secrets')history.replaceState(null,'','#secrets');list();
+    selected='';lastOpen='';revealed='';if(location.hash!=='#secrets')history.replaceState(null,'','#secrets');list();
   }
-  page.addEventListener('change',e=>{if(e.target.matches('select')){filter=e.target.value;resetSelection();}});
+  page.addEventListener('change',e=>{if(e.target.matches('select')){filter=el('pick-cat').value;feature=el('pick-extra').value;sort=el('pick-sort').value;resetSelection();}});
   page.addEventListener('input',e=>{if(e.target.type==='search'){term=e.target.value;resetSelection();}});
   function refreshVisible(){
     if(!document.hidden&&(!page.hidden||document.body.dataset.view==='map'))load();

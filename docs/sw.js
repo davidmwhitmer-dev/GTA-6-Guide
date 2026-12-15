@@ -1,8 +1,8 @@
 const scope = self.registration.scope;
 const cachePrefix = 'gta-vi-guide:' + scope + ':shell-';
-const cacheName = cachePrefix + 'v1';
+const cacheName = cachePrefix + 'v2';
 const files = [
-  './', './index.html', './style.css', './home.css', './fieldguide.css', './map.css',
+  './', './index.html', './guide.css', './kit.js', './saves.js', './explorer.js', './finds.js', './style.css', './home.css', './fieldguide.css', './map.css',
   './secret-browser.css', './catalog.js', './app.js', './secrets.js', './secret-browser.js',
   './fieldguide.js', './story-data.js', './map.js', './map-pins.js', './app.webmanifest',
   './data/secrets.json', './vendor/leaflet/leaflet.js', './vendor/leaflet/leaflet.css',
@@ -23,15 +23,19 @@ self.addEventListener('activate', event => {
 });
 self.addEventListener('fetch', event => {
   const request = event.request;
-  if (request.method !== 'GET' || !urls.has(request.url)) return;
+  const key = new URL(request.url);
+  key.hash = '';
+  if (request.mode === 'navigate') key.search = '';
+  if (request.method !== 'GET' || !urls.has(key.href)) return;
   event.respondWith((async () => {
     const cache = await caches.open(cacheName);
     try {
       const response = await fetch(request);
-      if (response.ok && !response.redirected) await cache.put(request, response.clone());
+      if (response.ok && !response.redirected) await cache.put(key.href, response.clone());
+      if (!response.ok) return await cache.match(key.href) || response;
       return response;
     } catch {
-      return await cache.match(request) || Response.error();
+      return await cache.match(key.href) || Response.error();
     }
   })());
 });

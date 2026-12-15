@@ -8,28 +8,29 @@
 <link rel="manifest" href="./app.webmanifest"><link rel="apple-touch-icon" href="./art/icon-192.png"><link rel="icon" href="./art/icon-192.png">
 <link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./fieldguide.css"><link rel="stylesheet" href="./vendor/leaflet/leaflet.css"><link rel="stylesheet" href="./map.css"><link rel="stylesheet" href="./home.css"><link rel="stylesheet" href="./secret-browser.css">
 <title>GTA VI Guide · PS5</title>
-<script defer src="./catalog.js"></script><script defer src="./story-data.js"></script><script defer src="./secrets.js"></script><script defer src="./fieldguide.js"></script><script defer src="./map-pins.js"></script><script defer src="./vendor/leaflet/leaflet.js"></script><script defer src="./map.js"></script><script defer src="./secret-browser.js"></script><script defer src="./app.js"></script>
+<script defer src="./catalog.js"></script><script defer src="./story-data.js"></script><script defer src="./secrets.js"></script><script defer src="./fieldguide.js"></script><script defer src="./map-pins.js"></script><script defer src="./vendor/leaflet/leaflet.js"></script><script defer src="./map.js"></script><script defer src="./secret-browser.js"></script><script defer src="./finds.js"></script><script defer src="./kit.js"></script><script defer src="./explorer.js"></script><script defer src="./saves.js"></script><script defer src="./app.js"></script>
+<link rel="stylesheet" href="./guide.css">
 </head>
 <body data-view="home">
 <header class="top"><div class="bar shell">
-<a class="brand" href="#home" aria-label="GTA VI guide home"><img src="./art/icon-192.png" alt=""><b>GTA VI</b></a>
-<nav aria-label="Main navigation"></nav><span class="platform"><i data-i="controller"></i> PS5</span>
+<a class="brand" href="#home" aria-label="GTA VI guide home"><img src="./art/icon-192.png" alt=""><b>GTA VI <span>Guide</span></b></a>
+<nav aria-label="Main navigation"></nav><button class="tool saves-link" data-saves aria-label="My saves"><i data-i="save"></i><span>My saves</span></button><span class="platform"><i data-i="controller"></i> PS5</span>
 </div></header>
 <main class="shell">
 <section id="home" aria-labelledby="home-title">
-<h1 id="home-title">Field guide</h1>
+<div class="sunset"><div class="horizon"><div class="overline">LEONIDA &nbsp; / &nbsp; STORY MODE</div><h1 id="home-title">Field guide</h1><a href="#secrets" id="hero-stat">Browse secrets ↗</a></div></div>
 <nav class="home-menu" aria-label="Choose a section">
-<a class="home-tile guide-tile" href="#guide"><i data-i="book"></i><strong>Guide</strong><span>Story walkthrough by chapter and mission</span></a>
-<a class="home-tile cheats-tile" href="#cheats"><i data-i="controller"></i><strong>Cheats</strong><span>PS5 codes and unlock requirements</span></a>
-<a class="home-tile secrets-tile" href="#secrets"><i data-i="secret"></i><strong>Secrets</strong><span>Hidden loot, collectibles and rare cars</span></a>
-<a class="home-tile map-tile" href="#map"><i data-i="map"></i><strong>Map</strong><span>Explore Leonida and its locations</span></a>
-</nav></section>
+<a class="home-tile guide-tile" href="#guide"><i data-i="book"></i><strong>Guide</strong><span>Chapters & missions</span></a>
+<a class="home-tile cheats-tile" href="#cheats"><i data-i="controller"></i><strong>Cheats</strong><span>PS5 codes & unlocks</span></a>
+<a class="home-tile secrets-tile" href="#secrets"><i data-i="secret"></i><strong>Secrets</strong><span>Loot & discoveries</span></a>
+<a class="home-tile map-tile" href="#map"><i data-i="map"></i><strong>Map</strong><span>Explore Leonida</span></a>
+</nav><div id="hub"></div></section>
 <section id="library" aria-labelledby="library-title" hidden>
 <div class="library-mast"><div><p class="game-name">Grand Theft Auto VI</p><h1 id="library-title">Cheat library</h1></div></div>
 <nav id="cheat-tabs" class="guide-tabs" aria-label="Cheat sections"><a href="#cheats">All cheats</a><a href="#cheats/saved">Saved cheats</a><a href="#cheats/how-to">How to enter codes</a></nav>
-<div id="cheat-list"><div class="library-tools"><label class="search"><i data-i="search"></i><input id="search" type="search" placeholder="Search cheats…" aria-label="Search cheats"></label>
+<div id="cheat-list"><div class="filters" id="cheat-views"><button data-cheats="all" aria-pressed="true">All</button><button data-cheats="known">Published codes</button><button data-cheats="conflict">Mixed reports</button><button data-cheats="missing">Unconfirmed</button><button data-cheats="unlocked">My unlocks</button></div><div class="library-tools"><label class="search"><i data-i="search"></i><input id="search" type="search" placeholder="Search cheats…" aria-label="Search cheats"></label>
 <select id="category-filter" aria-label="Filter by category"><option value="All">All categories</option></select></div>
-<div class="list-meta"><span id="count" role="status"></span><label class="toggle"><input type="checkbox" id="codes"><span aria-hidden="true"></span>With codes only</label></div>
+<div class="list-meta"><span id="count" role="status"></span><span class="quiet">PS5 · Story Mode</span></div>
 <ul id="cards" aria-label="Cheats"></ul></div>
 <div id="code-guide" hidden><h2>Using cheats on PS5</h2>
 <div class="guide-grid">
@@ -41,19 +42,20 @@
 </section>
 <section id="guide" class="field-page" hidden aria-labelledby="guide-title">
 <div class="field-head"><h1 id="guide-title">Story walkthrough</h1><a id="routes-back" class="source-link" href="#secrets" hidden>Back to secrets</a></div>
-<div id="guide-view"></div>
 <nav id="guide-more" class="secondary-links" aria-label="More guides"><a href="#guide/story">Story chapters</a><a href="#guide/activities">Side activities</a><a href="#guide/playbook">Gameplay tips</a><a href="https://www.ign.com/wikis/gta-6" target="_blank" rel="noopener">IGN’s full wiki</a></nav>
+<div id="guide-view"></div>
+
 </section>
 <section id="secrets" class="field-page" aria-label="Secrets" hidden></section>
-<section id="map" hidden class="field-page" aria-labelledby="map-title">
-<div class="field-head"><h1 id="map-title">Leonida map</h1><button id="map-full" type="button" aria-controls="map-view" aria-expanded="false"><span class="map-size-icon" aria-hidden="true"></span><span id="map-size-label">Open full screen</span></button></div>
+<section id="leads" hidden class="field-page"></section><section id="map" hidden class="field-page" aria-labelledby="map-title">
+<div class="field-head"><h1 id="map-title">Leonida map</h1><button id="map-full" type="button" aria-controls="map-view" aria-expanded="false"><span class="map-size-icon" aria-hidden="true"></span><span id="map-size-label">Full screen</span></button></div>
 <div class="map-toolbar"><label for="map-destination">Map destination</label><select id="map-destination"></select><a class="source-link" href="https://vice-map.com/map" target="_blank" rel="noopener noreferrer">Open full world map</a></div>
 <p class="map-notice" id="map-notice" role="status" hidden></p>
 <aside id="map-secret" hidden><strong id="map-secret-title"></strong><span id="map-secret-marker"></span><div><a id="map-secret-guide" href="#secrets">Walkthrough</a></div></aside>
-<div id="map-view"></div></section>
+<div id="layers" hidden></div><div id="map-stage"><div id="map-view"></div><aside id="drawer" hidden aria-label="Map details"></aside></div><div id="map-key" hidden></div></section>
 <footer>Unofficial GTA VI companion</footer>
 </main>
 <nav class="mobile-nav" aria-label="Phone navigation"></nav>
 <dialog id="detail" aria-labelledby="detail-title"><div class="sheet"><div class="sheet-head"><div id="detail-category" class="kicker"></div><button class="icon-btn" aria-label="Close details" id="close"><i data-i="close"></i></button></div><div id="detail-body"></div></div></dialog>
-<noscript>Turn on JavaScript to use the GTA VI guide.</noscript>
+<dialog id="vault" aria-labelledby="vault-title"></dialog><div id="toast" role="status" hidden></div><noscript>Turn on JavaScript to use the GTA VI guide.</noscript>
 </body></html>
