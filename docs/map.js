@@ -170,6 +170,7 @@ function drawSheet(sheetId, key, point, title, kind) {
   L.imageOverlay('./art/maps/'+sheet.image,[[-sheet.height,sheet.left||0],[0,sheet.right||sheet.width]],{alt:sheet.name+' map'}).addTo(activeMap);
   if(point&&kind!=='secret')mapPin(sheet,point,title,kind,null,null);
   else atlasUI.draw(activeMap,sheetId,point?key.slice(7):'');
+  if(!point)deskTools.attach(activeMap,sheetId);
   // The details panel changes the usable map area before the observer starts.
   activeMap.invalidateSize({pan:true,animate:false});
   if(point)refocus();

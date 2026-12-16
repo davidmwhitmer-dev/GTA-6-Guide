@@ -101,10 +101,11 @@ function changeTab(){
     if(on)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
   });
   const routes=tab==='secrets'&&section==='routes';
-  const panel=routes?'guide':tab==='secrets'&&section==='rumors'?'leads':tab==='cheats'?'library':tab;
+  const panel=dest==='desk'?'desk':routes?'guide':tab==='secrets'&&section==='rumors'?'leads':tab==='cheats'?'library':tab;
   window.scrollTo(0,0);
-  if(tab!=='map') atlasUI.away();
-  for(const page of ['home','guide','library','secrets','map','leads'])el(page).hidden=page!==panel;
+  if(tab!=='map'&&activeMap){atlasUI.away();releaseMap()}
+  for(const page of ['home','guide','library','secrets','map','leads','desk'])el(page).hidden=page!==panel;
+  if(panel==='desk'){deskTools.show(section,mission);if(section==='progress'&&kit.all().length<11)loadSecretCatalog().then(ok=>{if(ok&&location.hash===path)deskTools.show(section)})}
   if(panel==='home') kit.home();
   if(panel==='leads') kit.rumors();
   if(panel==='guide')self.showFieldGuide(routes?'collectibles':section,mission);
