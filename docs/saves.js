@@ -85,10 +85,10 @@
    pending=null;
    vault.innerHTML=`<div class="sheet"><div class="sheet-head"><h2 id="vault-title">My saves</h2><button class="icon-btn" data-close aria-label="Close saves">${icon('close')}</button></div>
    <p>${state.done.length} found · ${state.stars.length} saved finds · ${state.cheats.length} saved cheats · ${state.unlocks.length} unlocked</p>
-   <section><h3>Back up or transfer</h3><p>Progress lives in this browser. Save a copy to Files or iCloud Drive to move phones. Backups include mission checks, stash, pins, personal leads and links.</p>
+   <section><h3>Back up or transfer</h3><p>Progress lives in this browser. Save a copy to Files or iCloud Drive to move phones. Backups include mission and side checks, trophy checks, 100% counts, daily character/vehicle answers, stash, pins and personal leads.</p>
    <div class="find-actions"><button class="main-action" id="export">Save backup</button><button id="restore">Import file</button></div><input type="file" id="file" hidden accept=".json,application/json">
    <button class="tool" id="merge" hidden>Merge into my saves</button></section>
-   ${window.showDirectoryPicker?`<section><h3>Optional folder sync</h3><p>Choose a private folder on this computer or cloud drive. While open, this tab checks ${filename} every 30 seconds. Additions merge. Removals and edits stay local and may return from other copies. Reconnect after reloading.</p><button id="sync" class="tool">${folder?'Disconnect folder':'Connect folder'}</button></section>`:''}
+   ${window.showDirectoryPicker?`<section><h3>Optional folder sync</h3><p>Choose a private folder on this computer or cloud drive. While open, this tab checks ${filename} every 30 seconds. Additions merge. Removals and edits stay local and may return from other copies. Numeric completion counts merge using the higher value. Reconnect after reloading.</p><button id="sync" class="tool">${folder?'Disconnect folder':'Connect folder'}</button></section>`:''}
    <p id="save-message" role="status"></p></div>`;
    if(!vault.open)vault.showModal();
    vault.querySelector('[data-close]').onclick=()=>vault.close();

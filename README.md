@@ -56,3 +56,7 @@ Review and commit the catalog changes to publish them. Preserve existing IDs so 
 - `scripts/update-secrets.py` — validate the catalog and append sourced finds
 - `scripts/export_site.py` — importer retained for the original migration
 - `.github/workflows/pages.yml` — GitHub Pages deployment workflow
+
+### Field companion
+
+The free companion adds a searchable reference, source-linked answers, all 35 published 100%-checklist requirements, the 55 PS5 trophy names, side-contact checks, and daily character/vehicle challenges alongside the cheat game. Guide counts are separate from in-game completion; no PlayStation or Rockstar account is connected. Screenshot import uses an on-demand browser OCR library (Tesseract.js) and requires explicit review before saving. It supports English text and count rows, not a guaranteed reading of every PS5 screen. Existing browser storage keys and discovery IDs are unchanged. Pin collections can share up to 20 locations by URL. All new progress is local; journal backups merge additions and higher numeric counts. The encyclopedia is an expanding selection with independent external reference links, not a complete inventory.

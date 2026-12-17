@@ -67,7 +67,7 @@
           mapLink='<a class="source-link" href="#map/'+encodeURIComponent(area)+'">Find '+html(area)+' on the map</a>';
         }
         const text=(item.steps?.length||item.detail||mapLink||item.sources?.length)?'<details class="reading"><summary>'+title+'</summary>'+(item.detail?'<p>'+html(item.detail)+'</p>':'')+(item.steps?.length?'<ol>'+item.steps.map(s=>'<li>'+html(s)+'</li>').join('')+'</ol>':'')+mapLink+sources(item.sources)+'</details>':'<span class="mission-title" tabindex="-1">'+title+'</span>';
-        return '<div class="mission-row" id="entry-'+id+'">'+text+(chapterMode?deskTools.tick(item.id):'')+'</div>';
+        return '<div class="mission-row" id="entry-'+id+'">'+text+((chapterMode||item.id?.startsWith('side-'))?deskTools.tick(item.id):'')+'</div>';
       }).join('');
       result.push('<details class="group" data-group="'+html(group.id)+'"'+(term?' open':'')+'><summary><span>'+html(header)+'</span></summary><div class="group-body"><p>'+html(group.summary)+'</p>'+rows+sources(group.sources)+'</div></details>');
     }

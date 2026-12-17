@@ -1,8 +1,8 @@
 const scope = self.registration.scope;
 const cachePrefix = 'gta-vi-guide:' + scope + ':shell-';
-const cacheName = cachePrefix + 'v3';
+const cacheName = cachePrefix + 'v4';
 const files = [
-  './', './index.html', './desk.js','./desk.css','./guide.css', './kit.js', './saves.js', './explorer.js', './finds.js', './style.css', './home.css', './fieldguide.css', './map.css',
+  './', './index.html', './desk.js','./companion.js','./reference-data.js','./desk.css','./guide.css', './kit.js', './saves.js', './explorer.js', './finds.js', './style.css', './home.css', './fieldguide.css', './map.css',
   './secret-browser.css', './catalog.js', './app.js', './secrets.js', './secret-browser.js',
   './fieldguide.js', './story-data.js', './map.js', './map-pins.js', './app.webmanifest',
   './data/secrets.json', './vendor/leaflet/leaflet.js', './vendor/leaflet/leaflet.css',
